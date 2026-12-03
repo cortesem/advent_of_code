@@ -1,21 +1,45 @@
+use std::{cmp::max_by_key, collections::HashMap};
+
 use crate::solution::Solution;
 
 pub struct Day01;
 
 impl Solution for Day01 {
-    type Parsed = Vec<i64>;
+    type Parsed = Vec<String>;
 
     fn parse(input: &str) -> Self::Parsed {
-        input.split('\n')
-        todo!()
+        input.split('\n').map(|s| s.to_owned()).collect()
     }
 
     fn part1(parsed: &Self::Parsed) -> String {
-        todo!()
+        let mut ids = HashMap::new();
+        parsed
+            .iter()
+            .map(|id| {
+                let count = ids.entry(id).or_insert(0);
+                *count += 1;
+            })
+            .for_each(drop);
+
+        let mut mult_ids = 1;
+        for _ in 0..3 {
+            if let Some(max_key) = ids.iter().max_by_key(|e| e.1).map(|(k, _)| (*k).clone()) {
+                let max = ids
+                    .remove_entry(&max_key)
+                    .unwrap()
+                    .0
+                    .parse::<i64>()
+                    .unwrap();
+                println!("{max}");
+                mult_ids *= max;
+            }
+        }
+
+        mult_ids.to_string()
     }
 
     fn part2(parsed: &Self::Parsed) -> String {
-        todo!()
+        String::from("meow")
     }
 }
 
