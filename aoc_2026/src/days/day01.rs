@@ -1,4 +1,4 @@
-use std::{cmp::max_by_key, collections::HashMap};
+use std::collections::HashMap;
 
 use crate::solution::Solution;
 
@@ -8,7 +8,12 @@ impl Solution for Day01 {
     type Parsed = Vec<String>;
 
     fn parse(input: &str) -> Self::Parsed {
-        input.split('\n').map(|s| s.to_owned()).collect()
+        input
+            .strip_suffix("\n")
+            .unwrap()
+            .split('\n')
+            .map(|s| s.to_owned())
+            .collect()
     }
 
     fn part1(parsed: &Self::Parsed) -> String {
@@ -30,7 +35,6 @@ impl Solution for Day01 {
                     .0
                     .parse::<i64>()
                     .unwrap();
-                println!("{max}");
                 mult_ids *= max;
             }
         }
@@ -39,7 +43,29 @@ impl Solution for Day01 {
     }
 
     fn part2(parsed: &Self::Parsed) -> String {
-        String::from("meow")
+        let mut ids = HashMap::new();
+        parsed
+            .iter()
+            .map(|id| {
+                let count = ids.entry(id).or_insert(0);
+                *count -= 1;
+            })
+            .for_each(drop);
+
+        let mut mult_ids = 1;
+        for _ in 0..3 {
+            if let Some(max_key) = ids.iter().max_by_key(|e| e.1).map(|(k, _)| (*k).clone()) {
+                let max = ids
+                    .remove_entry(&max_key)
+                    .unwrap()
+                    .0
+                    .parse::<i64>()
+                    .unwrap();
+                mult_ids *= max;
+            }
+        }
+
+        mult_ids.to_string()
     }
 }
 
@@ -53,5 +79,10 @@ mod tests {
     #[test]
     fn part1_example() {
         assert_eq!(Day01::part1(&Day01::parse(EXAMPLE)), "186276");
+    }
+
+    #[test]
+    fn part2_example() {
+        assert_eq!(Day01::part2(&Day01::parse(EXAMPLE)), "193050");
     }
 }

@@ -8,6 +8,7 @@ pub trait Solution {
 }
 
 pub fn run<S: Solution>(day: u8, input: &str) {
+    let total = Instant::now();
     let t = Instant::now();
     let parsed = S::parse(input);
     let parse_t = t.elapsed();
@@ -20,8 +21,11 @@ pub fn run<S: Solution>(day: u8, input: &str) {
     let a2 = S::part2(&parsed);
     let p2_t = t.elapsed();
 
+    let total = total.elapsed();
+
     println!("Day {day:02}");
-    println!("\tparse: {parse_t:?}");
-    println!("\tpart1: {a1}\t({p1_t:?})");
-    println!("\tpart2: {a2}\t({p2_t:?})");
+    println!("  {:<7}{:<10} {:>10?}", "total", " ", total);
+    println!("  {:<7}{:<10} {:>10?}", "parse", " ", parse_t);
+    println!("  {:<7}{:<10} {:>10?}", "part1", a1, p1_t);
+    println!("  {:<7}{:<10} {:>10?}", "part1", a2, p2_t);
 }
