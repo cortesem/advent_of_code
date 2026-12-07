@@ -10,7 +10,7 @@ impl Solution for Day01 {
     fn parse(input: &str) -> Self::Parsed {
         input
             .strip_suffix("\n")
-            .unwrap()
+            .unwrap_or("input")
             .split('\n')
             .map(|s| s.to_owned())
             .collect()
@@ -74,7 +74,7 @@ mod tests {
     use super::*;
 
     const EXAMPLE: &str =
-        "57\n57\n55\n57\n76\n78\n57\n45\n43\n78\n43\n76\n43\n78\n57\n45\n57\n76\n43\n43\n76";
+        "57\n57\n55\n57\n76\n78\n57\n45\n43\n78\n43\n76\n43\n78\n57\n45\n57\n76\n43\n43\n76\n";
 
     #[test]
     fn part1_example() {
