@@ -10,7 +10,7 @@ impl Solution for Day01 {
     fn parse(input: &str) -> Self::Parsed {
         input
             .strip_suffix("\n")
-            .unwrap_or("input")
+            .unwrap_or(input)
             .split('\n')
             .map(|s| s.to_owned())
             .collect()

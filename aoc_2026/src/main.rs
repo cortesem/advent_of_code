@@ -1,7 +1,7 @@
 use std::fs;
 
 use crate::{
-    days::{day01::Day01, day02::Day02},
+    days::{day01::Day01, day02::Day02, day03::Day03},
     solution::run,
 };
 
@@ -11,4 +11,5 @@ mod solution;
 fn main() {
     run::<Day01>(1, &fs::read_to_string("inputs/day01.txt").unwrap());
     run::<Day02>(2, &fs::read_to_string("inputs/day02.txt").unwrap());
+    run::<Day03>(3, &fs::read_to_string("inputs/day03.txt").unwrap());
 }

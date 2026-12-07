@@ -27,5 +27,5 @@ pub fn run<S: Solution>(day: u8, input: &str) {
     println!("  {:<7}{:<10} {:>10?}", "total", " ", total);
     println!("  {:<7}{:<10} {:>10?}", "parse", " ", parse_t);
     println!("  {:<7}{:<10} {:>10?}", "part1", a1, p1_t);
-    println!("  {:<7}{:<10} {:>10?}", "part1", a2, p2_t);
+    println!("  {:<7}{:<10} {:>10?}", "part2", a2, p2_t);
 }

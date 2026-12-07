@@ -8,7 +8,7 @@ impl Solution for Day02 {
     type Parsed = String;
 
     fn parse(input: &str) -> Self::Parsed {
-        input.strip_suffix("\n").unwrap_or(input).to_owned()
+        input.strip_suffix("\n").unwrap_or(input).to_string()
     }
 
     fn part1(parsed: &Self::Parsed) -> String {
