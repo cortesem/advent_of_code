@@ -6,12 +6,7 @@ impl Solution for Day03 {
     type Parsed = Vec<Vec<char>>;
 
     fn parse(input: &str) -> Self::Parsed {
-        input
-            .strip_suffix("\n")
-            .unwrap_or(input)
-            .split("\n")
-            .map(|l| l.chars().collect())
-            .collect()
+        input.trim().lines().map(|l| l.chars().collect()).collect()
     }
 
     fn part1(parsed: &Self::Parsed) -> String {

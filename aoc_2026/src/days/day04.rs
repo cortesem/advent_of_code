@@ -2,44 +2,62 @@ use crate::solution::Solution;
 
 pub struct Day04;
 
-const BARCODE_COLORS: &str = "roygbv";
-
 impl Solution for Day04 {
     type Parsed = Vec<String>;
 
     fn parse(input: &str) -> Self::Parsed {
-        input
-            .strip_suffix("\n")
-            .unwrap_or(input)
-            .split("\n")
-            .map(|l| l.to_string())
-            .collect()
+        input.trim().lines().map(|l| l.to_string()).collect()
     }
 
     fn part1(parsed: &Self::Parsed) -> String {
         let mut total_instructions = 0;
         for line in parsed {
-            // Take the first character and try to fit it in the next spot. If it fits, keep it,
-            // if spot is '?' skip for now, if doesn't fit, take in the character at that spot and try to repeat.
-            let pattern = get_unique(line);
+            // Keep trying the 'current' prefix until we can match it across the entire barcode.. Allow the prefix to test 'past' the len of the barcode..
+            // Set the current preifx, starts at the first char.
+            let mut prefix = line.chars().next().unwrap().to_string();
+            loop {
+                // Test if the prefix fits across the entire barcode.
+                let prefix_len = prefix.len();
+                let mut l = line.as_str();
+                'next_prefix: while !l.is_empty() {
+                    // either take the current full len chunk, or get back the len of the final chunk
+                    let split_ind = match l.char_indices().nth(prefix_len) {
+                        Some((ind, _)) => ind,
+                        None => l.len(),
+                    };
+                    let (chunk, remainder) = l.split_at(split_ind);
+                    l = remainder;
+                    // test the current chunk against current prefix
+                    for (ind, ch) in chunk.char_indices() {
+                        if ch == '?' {
+                            continue;
+                        }
+                        // if prefix has ? here, change it to what ever chunk has.
+                        if prefix.chars().nth(ind).unwrap() == '?' {
+                            prefix.replace_range(ind..ind + 1, &ch.to_string());
+                        }
+                        // if prfix and chunk are the same continue, otherwise, chars do not match and we need to extend prefix by 1 char, and break
+                        else if prefix.chars().nth(ind).unwrap() != ch {
+                            prefix = line.chars().take(prefix_len + 1).collect();
+                            break 'next_prefix;
+                        }
+                    }
+                }
+                // if prefix.len and prefix_len are the same (we didnt extend prefix and finished the loop), we have found the smallest prefix.
+                if prefix.len() == prefix_len {
+                    total_instructions += prefix_len;
+                    break;
+                }
+            }
         }
 
-        todo!()
+        total_instructions.to_string()
     }
 
     fn part2(parsed: &Self::Parsed) -> String {
-        String::from("meow")
+        let gross: Self::Parsed = vec![parsed.concat()];
+        Day04::part1(&gross)
     }
-}
-
-fn get_unique(line: &str) -> String {
-    let mut result = String::new();
-    for c in line.chars() {
-        if !result.contains(c) && c != '?' {
-            result.push(c);
-        }
-    }
-    result
 }
 
 #[cfg(test)]
@@ -62,11 +80,13 @@ mod tests {
         );
     }
 
-    // #[test]
-    // fn part2_example() {
-    //     assert_eq!(
-    //         Day04::part2(&Day04::parse("#...#\n.....\n.....\n.....\n#...#")),
-    //         "1"
-    //     );
-    // }
+    #[test]
+    fn part2_example() {
+        assert_eq!(
+            Day04::part2(&Day04::parse(
+                "rro??\n?g\n?g???\n??r?????\n??g?\n??\nyy?v?o\n???v\nb?g??\n?y??v?or\n????r?o\n??\n?????\n?r??v?r"
+            )),
+            "16"
+        );
+    }
 }

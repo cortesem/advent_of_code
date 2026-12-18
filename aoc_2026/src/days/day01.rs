@@ -8,12 +8,7 @@ impl Solution for Day01 {
     type Parsed = Vec<String>;
 
     fn parse(input: &str) -> Self::Parsed {
-        input
-            .strip_suffix("\n")
-            .unwrap_or(input)
-            .split('\n')
-            .map(|s| s.to_owned())
-            .collect()
+        input.trim().lines().map(|s| s.to_owned()).collect()
     }
 
     fn part1(parsed: &Self::Parsed) -> String {
