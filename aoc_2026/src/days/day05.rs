@@ -2,7 +2,7 @@ use std::collections::HashSet;
 
 use crate::solution::Solution;
 
-#[derive(Debug)]
+#[derive(Debug, PartialEq)]
 enum Op {
     Add(u64),
     Multiply(u64),
@@ -10,7 +10,7 @@ enum Op {
     Replace { from: u64, to: u64 },
     Oct,
     Bksp,
-    Nop,
+    Nop, // This was for part 1, to represent doing 1 or 2 button presses.
 }
 
 pub struct Day05;
@@ -29,51 +29,19 @@ impl Solution for Day05 {
         // backspace only makes sense as a final operation
         let mut numbers: HashSet<u64> = HashSet::new();
         for first_op in ops.iter() {
-            let first_number;
-            match first_op {
-                Op::Add(val) => first_number = *val,
-                Op::Replace { from: 0, to: val } => first_number = *val,
-                _ => continue,
-            };
+            let first_number = push_first_button(first_op);
+            if first_number == 0 {
+                continue;
+            }
 
             for second_op in ops.iter() {
-                let second_number;
-                match second_op {
-                    Op::Add(val) => second_number = first_number * 10 + val,
-                    Op::Multiply(val) => second_number = first_number * val,
-                    Op::Divide(val) => second_number = first_number / val,
-                    Op::Replace { from: v1, to: v2 } => {
-                        second_number = first_number
-                            .to_string()
-                            .replace(&v1.to_string(), &v2.to_string())
-                            .parse::<u64>()
-                            .unwrap()
-                    }
-                    Op::Oct => {
-                        second_number = format!("{:o}", first_number).parse::<u64>().unwrap()
-                    } // hahaha
-                    _ => continue,
-                };
+                let second_number = push_second_button(second_op, first_number);
+                if second_number == first_number {
+                    continue;
+                }
 
                 for third_op in ops.iter() {
-                    let third_number;
-                    match third_op {
-                        Op::Add(val) => third_number = second_number * 10 + val,
-                        Op::Multiply(val) => third_number = second_number * val,
-                        Op::Divide(val) => third_number = second_number / val,
-                        Op::Replace { from: v1, to: v2 } => {
-                            third_number = second_number
-                                .to_string()
-                                .replace(&v1.to_string(), &v2.to_string())
-                                .parse::<u64>()
-                                .unwrap()
-                        }
-                        Op::Oct => {
-                            third_number = format!("{:o}", second_number).parse::<u64>().unwrap()
-                        }
-                        Op::Bksp => third_number = second_number / 10,
-                        _ => third_number = second_number,
-                    }
+                    let third_number = push_remaining_button(third_op, second_number);
                     numbers.insert(third_number);
                 }
             }
@@ -84,7 +52,86 @@ impl Solution for Day05 {
     }
 
     fn part2(parsed: &Self::Parsed) -> String {
-        String::from("meow")
+        let ops = create_ops(parsed);
+        let mut numbers: HashSet<u64> = HashSet::new();
+        for first_op in ops.iter() {
+            let first_number = push_first_button(first_op);
+            if first_number == 0 {
+                continue;
+            }
+
+            for second_op in ops.iter() {
+                let second_number = push_second_button(second_op, first_number);
+                if second_number == first_number {
+                    continue;
+                }
+
+                find_new_numbers(second_number, &ops, &mut numbers);
+            }
+        }
+
+        // sum all unique numbers and convert to string.
+        numbers.iter().sum::<u64>().to_string()
+    }
+}
+
+fn find_new_numbers(current: u64, ops: &Vec<Op>, numbers: &mut HashSet<u64>) {
+    // If current is already in numbers, then we already found all possibilities from here.
+    // also stops us from going into an infinite recursion with backspaces
+    if current > 9999 || numbers.contains(&current) {
+        return;
+    }
+    numbers.insert(current);
+
+    for op in ops {
+        if *op == Op::Nop {
+            continue;
+        }
+
+        let next = push_remaining_button(&op, current);
+        if current == next {
+            continue;
+        }
+        find_new_numbers(next, ops, numbers);
+    }
+}
+
+fn push_first_button(op: &Op) -> u64 {
+    match op {
+        Op::Add(val) => *val,
+        Op::Replace { from: 0, to: val } => *val,
+        _ => 0,
+    }
+}
+
+fn push_second_button(op: &Op, current_num: u64) -> u64 {
+    match op {
+        Op::Add(val) => current_num * 10 + val,
+        Op::Multiply(val) => current_num * val,
+        Op::Divide(val) => current_num / val,
+        Op::Replace { from: v1, to: v2 } => current_num
+            .to_string()
+            .replace(&v1.to_string(), &v2.to_string())
+            .parse::<u64>()
+            .unwrap(),
+        Op::Oct => format!("{:o}", current_num).parse::<u64>().unwrap(),
+        _ => current_num,
+    }
+}
+
+fn push_remaining_button(op: &Op, current_num: u64) -> u64 {
+    match op {
+        Op::Add(val) => current_num * 10 + val,
+        Op::Multiply(val) => current_num * val,
+        Op::Divide(val) => current_num / val,
+        Op::Replace { from: v1, to: v2 } => current_num
+            .to_string()
+            .replace(&v1.to_string(), &v2.to_string())
+            .parse::<u64>()
+            .unwrap(),
+        Op::Oct => format!("{:o}", current_num).parse::<u64>().unwrap(),
+        Op::Bksp => current_num / 10,
+        _ => current_num,
     }
 }
 
@@ -129,13 +176,11 @@ mod tests {
         );
     }
 
-    // #[test]
-    // fn part2_example() {
-    //     assert_eq!(
-    //         Day05::part2(&Day05::parse(
-    //             "rro??\n?g\n?g???\n??r?????\n??g?\n??\nyy?v?o\n???v\nb?g??\n?y??v?or\n????r?o\n??\n?????\n?r??v?r"
-    //         )),
-    //         "16"
-    //     );
-    // }
+    #[test]
+    fn part2_example() {
+        assert_eq!(
+            Day05::part2(&Day05::parse("[9] [*9] [/2] [1->9] [oct] [bksp]")),
+            "35332647"
+        );
+    }
 }
